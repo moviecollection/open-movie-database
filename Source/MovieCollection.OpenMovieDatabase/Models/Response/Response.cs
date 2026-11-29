@@ -2,10 +2,7 @@
 
 namespace MovieCollection.OpenMovieDatabase.Models
 {
-    /// <summary>
-    /// The <c>BaseModel</c> class.
-    /// </summary>
-    public abstract class BaseModel
+    public class Response
     {
         /// <summary>
         /// Gets or sets a value indicating whether response was successful.
@@ -14,9 +11,9 @@ namespace MovieCollection.OpenMovieDatabase.Models
         public bool IsSuccess { get; set; }
 
         /// <summary>
-        /// Gets or sets error text.
+        /// Gets or sets the error message.
         /// </summary>
         [JsonProperty("Error")]
-        public string Error { get; set; }
+        public string? Error { get; set; }
     }
 }

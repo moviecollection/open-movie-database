@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using MovieCollection.OpenMovieDatabase.Enums;
 using MovieCollection.OpenMovieDatabase.Models;
@@ -56,8 +57,8 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="year">The release year of the movie.</param>
         /// <param name="type">The movie type.</param>
         /// <param name="plot">The plot type.</param>
-        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public Task<Movie> SearchMovieAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, PlotType plot = PlotType.Default)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        public Task<HttpResponse<Movie>> SearchMovieAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, PlotType plot = PlotType.Default)
         {
             var search = new NewMovieSearch
             {
@@ -74,8 +75,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// Searchs for a movie.
         /// </summary>
         /// <param name="search">An instance of the <see cref="NewMovieSearch"/> class.</param>
-        /// <returns>A <see cref="Movie"/> object.</returns>
-        public Task<Movie> SearchMovieAsync(NewMovieSearch search)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        /// <exception cref="ArgumentNullException">When <paramref name="search"/> is null.</exception>
+        public Task<HttpResponse<Movie>> SearchMovieAsync(NewMovieSearch search)
         {
             if (search is null)
             {
@@ -120,8 +122,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// </summary>
         /// <param name="imdbid">The imdb id to search for.</param>
         /// <param name="plot">The plot type.</param>
-        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public Task<Movie> SearchMovieByImdbIdAsync(string imdbid, PlotType plot = PlotType.Default)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        /// <exception cref="ArgumentException">When <paramref name="imdbid"/> is null or empty.</exception>
+        public Task<HttpResponse<Movie>> SearchMovieByImdbIdAsync(string imdbid, PlotType plot = PlotType.Default)
         {
             if (string.IsNullOrEmpty(imdbid))
             {
@@ -152,8 +155,8 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="year">The release year of the movie.</param>
         /// <param name="type">The movie type.</param>
         /// <param name="page">The results page number.</param>
-        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public Task<Search> SearchMoviesAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, int page = 1)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        public Task<HttpResponse<Search>> SearchMoviesAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, int page = 1)
         {
             var search = new NewMoviesSearch
             {
@@ -170,8 +173,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// Search for a list of movies.
         /// </summary>
         /// <param name="search">An instance of the <see cref="NewMoviesSearch"/> class.</param>
-        /// <returns>A <see cref="Search"/> object.</returns>
-        public Task<Search> SearchMoviesAsync(NewMoviesSearch search)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        /// <exception cref="ArgumentNullException">When <paramref name="search"/> is null.</exception>
+        public Task<HttpResponse<Search>> SearchMoviesAsync(NewMoviesSearch search)
         {
             if (search is null)
             {
@@ -212,8 +216,8 @@ namespace MovieCollection.OpenMovieDatabase
         /// </summary>
         /// <param name="imdbid">ImdbId of the series.</param>
         /// <param name="season">Season number.</param>
-        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public Task<Season> SearchSeasonAsync(string imdbid, int season)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        public Task<HttpResponse<Season>> SearchSeasonAsync(string imdbid, int season)
         {
             if (string.IsNullOrEmpty(imdbid))
             {
@@ -235,8 +239,8 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="imdbid">The imdb id of the series.</param>
         /// <param name="season">The season number.</param>
         /// <param name="episode">The episode number.</param>
-        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public Task<Movie> SearchEpisodeAsync(string imdbid, int season, int episode)
+        /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
+        public Task<HttpResponse<Movie>> SearchEpisodeAsync(string imdbid, int season, int episode)
         {
             if (string.IsNullOrEmpty(imdbid))
             {
@@ -266,8 +270,8 @@ namespace MovieCollection.OpenMovieDatabase
             return builder.ToString();
         }
 
-        private async Task<T> GetJsonAsync<T>(Dictionary<string, string> parameters)
-            where T : BaseModel
+        private async Task<HttpResponse<T>> GetJsonAsync<T>(Dictionary<string, string> parameters, CancellationToken cancellationToken = default)
+            where T : Response
         {
             string url = _options.ApiAddress;
 
@@ -277,11 +281,12 @@ namespace MovieCollection.OpenMovieDatabase
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
 
-            return await SendRequestAsync<T>(request)
+            return await SendRequestAsync<T>(request, cancellationToken)
                 .ConfigureAwait(false);
         }
 
-        private async Task<T> SendRequestAsync<T>(HttpRequestMessage request)
+        private async Task<HttpResponse<T>> SendRequestAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
+            where T : Response
         {
             // Set the user agent if it was explicitly set via the options.
             // This overrides the default request headers.
@@ -290,13 +295,25 @@ namespace MovieCollection.OpenMovieDatabase
                 request.Headers.UserAgent.Add(new ProductInfoHeaderValue(_options.ProductInformation));
             }
 
-            using var response = await _httpClient.SendAsync(request)
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken)
                 .ConfigureAwait(false);
 
-            string json = await response.Content.ReadAsStringAsync()
+            string json = await response.Content
+#if NET5_0_OR_GREATER
+                .ReadAsStringAsync(cancellationToken)
+#else
+                .ReadAsStringAsync()
+#endif
                 .ConfigureAwait(false);
 
-            return JsonConvert.DeserializeObject<T>(json, _defaultJsonSettings);
+            return new HttpResponse<T>
+            {
+                Response = JsonConvert.DeserializeObject<T>(json, _defaultJsonSettings),
+                IsSuccessStatusCode = response.IsSuccessStatusCode,
+                StatusCode = response.StatusCode,
+            };
         }
     }
 }

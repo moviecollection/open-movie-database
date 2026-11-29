@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 
 namespace MovieCollection.OpenMovieDatabase.Models
 {
-    public class Season : BaseModel
+    public class Season : Response
     {
         [JsonProperty("Title")]
         public string Title { get; set; }

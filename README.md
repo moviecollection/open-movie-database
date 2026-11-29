@@ -42,7 +42,7 @@ var search = new NewMovieSearch
     Query = "interstellar",
 };
 
-var item = await service.SearchMovieAsync(search);
+var result = await service.SearchMovieAsync(search);
 ```
 
 ## Search for Movies
@@ -61,14 +61,14 @@ var result = await service.SearchMoviesAsync(search);
 You can search for a season via the `SearchSeasonAsync` method.
 
 ```csharp
-var season = await service.SearchSeasonAsync("tt2788316", 1);
+var result = await service.SearchSeasonAsync("tt2788316", 1);
 ```
 
 ## Search for an Episode
 You can search for an episode via the `SearchEpisodeAsync` method.
 
 ```csharp
-var episode = await service.SearchEpisodeAsync("tt2788316", 1, 2);
+var result = await service.SearchEpisodeAsync("tt2788316", 1, 2);
 ```
 
 Please see the demo project for more examples.

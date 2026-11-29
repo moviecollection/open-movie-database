@@ -66,22 +66,16 @@ Start:
                 Query = "Iron Man",
             };
 
-            var item = await _service.SearchMovieAsync(search);
+            var result = await _service.SearchMovieAsync(search);
 
-            if (!item.IsSuccess)
+            if (result.Response is null || !result.Response.IsSuccess)
             {
-                Console.WriteLine("Error: {0}", item.Error);
+                Console.WriteLine($"IsSuccess: {result.Response?.IsSuccess}");
+                Console.WriteLine($"Error: {result.Response?.Error}");
                 return;
             }
 
-            Console.WriteLine("Title: {0}", item.Title);
-            Console.WriteLine("Year: {0}", item.Year);
-            Console.WriteLine("Type: {0}", item.Type);
-            Console.WriteLine("ImdbId: {0}", item.ImdbId);
-            Console.WriteLine("ImdbRating: {0}", item.ImdbRating);
-            Console.WriteLine("ImdbVotes: {0}", item.ImdbVotes);
-            Console.WriteLine("Metascore: {0}", item.Metascore);
-            Console.WriteLine("\n******************************\n");
+            Print(result.Response);
         }
 
         private static async Task GetMoviesAsync()
@@ -91,71 +85,101 @@ Start:
                 Query = "three colors",
             };
 
-            var items = await _service.SearchMoviesAsync(search);
+            var result = await _service.SearchMoviesAsync(search);
 
-            if (!items.IsSuccess)
+            if (result.Response is null || !result.Response.IsSuccess)
             {
-                Console.WriteLine("Error: {0}", items.Error);
+                Console.WriteLine($"IsSuccess: {result.Response?.IsSuccess}");
+                Console.WriteLine($"Error: {result.Response?.Error}");
                 return;
             }
 
-            foreach (var item in items.Items)
+            foreach (var item in result.Response.Items)
             {
-                Console.WriteLine("Title: {0}", item.Title);
-                Console.WriteLine("Year: {0}", item.Year);
-                Console.WriteLine("Type: {0}", item.Type);
-                Console.WriteLine("ImdbId: {0}", item.ImdbId);
-                Console.WriteLine("******************************");
+                Print(item);
             }
-
-            Console.WriteLine("\n******************************\n");
         }
 
         private static async Task GetSeasonAsync()
         {
-            var season = await _service.SearchSeasonAsync("tt5687612", 1);
+            var result = await _service.SearchSeasonAsync("tt5687612", 1);
 
-            if (!season.IsSuccess)
+            if (result.Response is null || !result.Response.IsSuccess)
             {
-                Console.WriteLine("Error: {0}", season.Error);
+                Console.WriteLine($"IsSuccess: {result.Response?.IsSuccess}");
+                Console.WriteLine($"Error: {result.Response?.Error}");
                 return;
             }
 
-            Console.WriteLine("Title: {0}", season.Title);
-            Console.WriteLine("SeasonNumber: {0}", season.SeasonNumber);
-            Console.WriteLine("TotalSeasons: {0}", season.TotalSeasons);
+            Print(result.Response);
 
             Console.WriteLine("Episodes:");
 
-            foreach (var item in season.Episodes)
+            foreach (var item in result.Response.Episodes)
             {
-                Console.WriteLine("******************************");
-                Console.WriteLine("Title: {0}", item.Title);
-                Console.WriteLine("Released: {0}", item.Released);
-                Console.WriteLine("EpisodeNumber: {0}", item.EpisodeNumber);
-                Console.WriteLine("ImdbId: {0}", item.ImdbId);
-                Console.WriteLine("ImdbRating: {0}", item.ImdbRating);
+                Print(item);
             }
 
-            Console.WriteLine("\n******************************\n");
+            Console.WriteLine();
         }
 
         private static async Task GetEpisodeAsync()
         {
-            var episode = await _service.SearchEpisodeAsync("tt0262150", 2, 1);
+            var result = await _service.SearchEpisodeAsync("tt0262150", 2, 1);
 
-            if (!episode.IsSuccess)
+            if (result.Response is null || !result.Response.IsSuccess)
             {
-                Console.WriteLine("Error: {0}", episode.Error);
+                Console.WriteLine($"IsSuccess: {result.Response?.IsSuccess}");
+                Console.WriteLine($"Error: {result.Response?.Error}");
                 return;
             }
 
-            Console.WriteLine("Title: {0}", episode.Title);
-            Console.WriteLine("Year: {0}", episode.Year);
-            Console.WriteLine("Type: {0}", episode.Type);
-            Console.WriteLine("Season: {0}", episode.Season);
-            Console.WriteLine("ImdbId: {0}", episode.ImdbId);
-            Console.WriteLine("\n******************************\n");
+            Print(result.Response);
+        }
+
+        private static void Print(Movie item)
+        {
+            Console.WriteLine($"Title: {item.Title}");
+            Console.WriteLine($"Year: {item.Year}");
+            Console.WriteLine($"Type: {item.Type}");
+            Console.WriteLine($"ImdbId: {item.ImdbId}");
+            Console.WriteLine($"ImdbRating: {item.ImdbRating}");
+            Console.WriteLine($"ImdbVotes: {item.ImdbVotes}");
+            Console.WriteLine($"Metascore: {item.Metascore}");
+
+            if (!string.IsNullOrEmpty(item.Season))
+            {
+                Console.WriteLine($"Season: {item.Season}");
+            }
+
+            Console.WriteLine();
+        }
+
+        private static void Print(SearchItem item)
+        {
+            Console.WriteLine($"Title: {item.Title}");
+            Console.WriteLine($"Year: {item.Year}");
+            Console.WriteLine($"Type: {item.Type}");
+            Console.WriteLine($"ImdbId: {item.ImdbId}");
+            Console.WriteLine();
+        }
+
+        private static void Print(Season item)
+        {
+            Console.WriteLine($"Title: {item.Title}");
+            Console.WriteLine($"SeasonNumber: {item.SeasonNumber}");
+            Console.WriteLine($"TotalSeasons: {item.TotalSeasons}");
+            Console.WriteLine();
+        }
+
+        private static void Print(Episode item)
+        {
+            Console.WriteLine($"Title: {item.Title}");
+            Console.WriteLine($"Released: {item.Released}");
+            Console.WriteLine($"EpisodeNumber: {item.EpisodeNumber}");
+            Console.WriteLine($"ImdbId: {item.ImdbId}");
+            Console.WriteLine($"ImdbRating: {item.ImdbRating}");
+            Console.WriteLine();
         }
     }
 }
