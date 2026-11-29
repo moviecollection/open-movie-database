@@ -21,7 +21,7 @@
     <PropertyGroup>
         <NoWarn>$(NoWarn);CS1591;CA2227</NoWarn>
         <EnableNETAnalyzers>true</EnableNETAnalyzers>
-        <AnalysisLevel>latest</AnalysisLevel>
+        <AnalysisLevel>latest-recommended</AnalysisLevel>
     </PropertyGroup>
 
     <!--

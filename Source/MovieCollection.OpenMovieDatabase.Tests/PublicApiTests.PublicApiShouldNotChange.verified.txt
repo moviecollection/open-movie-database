@@ -111,7 +111,7 @@ namespace MovieCollection.OpenMovieDatabase.Models
         public MovieCollection.OpenMovieDatabase.Enums.PlotType PlotType { get; set; }
         public string Query { get; set; }
         public MovieCollection.OpenMovieDatabase.Enums.SearchType SearchType { get; set; }
-        public string Year { get; set; }
+        public int? Year { get; set; }
     }
     public class NewMoviesSearch
     {
@@ -119,7 +119,7 @@ namespace MovieCollection.OpenMovieDatabase.Models
         public int? Page { get; set; }
         public string Query { get; set; }
         public MovieCollection.OpenMovieDatabase.Enums.SearchType SearchType { get; set; }
-        public string Year { get; set; }
+        public int? Year { get; set; }
     }
     public class Rating
     {
@@ -188,10 +188,10 @@ namespace MovieCollection.OpenMovieDatabase
         public OpenMovieDatabaseService(System.Net.Http.HttpClient httpClient, MovieCollection.OpenMovieDatabase.OpenMovieDatabaseOptions options) { }
         public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Movie>> SearchEpisodeAsync(string imdbid, int season, int episode, System.Threading.CancellationToken cancellationToken = default) { }
         public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Movie>> SearchMovieAsync(MovieCollection.OpenMovieDatabase.Models.NewMovieSearch search, System.Threading.CancellationToken cancellationToken = default) { }
-        public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Movie>> SearchMovieAsync(string query, string year = "", MovieCollection.OpenMovieDatabase.Enums.SearchType type = -1, MovieCollection.OpenMovieDatabase.Enums.PlotType plot = 0, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Movie>> SearchMovieAsync(string query, int? year = default, MovieCollection.OpenMovieDatabase.Enums.SearchType type = -1, MovieCollection.OpenMovieDatabase.Enums.PlotType plot = 0, System.Threading.CancellationToken cancellationToken = default) { }
         public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Movie>> SearchMovieByImdbIdAsync(string imdbid, MovieCollection.OpenMovieDatabase.Enums.PlotType plot = 0, System.Threading.CancellationToken cancellationToken = default) { }
         public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Search>> SearchMoviesAsync(MovieCollection.OpenMovieDatabase.Models.NewMoviesSearch search, System.Threading.CancellationToken cancellationToken = default) { }
-        public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Search>> SearchMoviesAsync(string query, string year = "", MovieCollection.OpenMovieDatabase.Enums.SearchType type = -1, int page = 1, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Search>> SearchMoviesAsync(string query, int? year = default, MovieCollection.OpenMovieDatabase.Enums.SearchType type = -1, int page = 1, System.Threading.CancellationToken cancellationToken = default) { }
         public System.Threading.Tasks.Task<MovieCollection.OpenMovieDatabase.Models.HttpResponse<MovieCollection.OpenMovieDatabase.Models.Season>> SearchSeasonAsync(string imdbid, int season, System.Threading.CancellationToken cancellationToken = default) { }
     }
 }

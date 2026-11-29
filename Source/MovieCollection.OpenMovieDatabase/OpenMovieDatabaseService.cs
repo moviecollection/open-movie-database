@@ -59,7 +59,7 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="plot">The plot type.</param>
         /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
-        public Task<HttpResponse<Movie>> SearchMovieAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, PlotType plot = PlotType.Default, CancellationToken cancellationToken = default)
+        public Task<HttpResponse<Movie>> SearchMovieAsync(string query, int? year = null, SearchType type = SearchType.NotSpecified, PlotType plot = PlotType.Default, CancellationToken cancellationToken = default)
         {
             var search = new NewMovieSearch
             {
@@ -110,10 +110,9 @@ namespace MovieCollection.OpenMovieDatabase
                 parameters.Add("type", search.SearchType.ToString());
             }
 
-            // TODO: Consider throwing an exception on invalid years.
-            if (!string.IsNullOrEmpty(search.Year) && search.Year.Length == 4)
+            if (search.Year.HasValue)
             {
-                parameters.Add("y", search.Year);
+                parameters.Add("y", search.Year.Value.ToString(CultureInfo.InvariantCulture));
             }
 
             return GetJsonAsync<Movie>(parameters, cancellationToken);
@@ -160,7 +159,7 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="page">The results page number.</param>
         /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
-        public Task<HttpResponse<Search>> SearchMoviesAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, int page = 1, CancellationToken cancellationToken = default)
+        public Task<HttpResponse<Search>> SearchMoviesAsync(string query, int? year = null, SearchType type = SearchType.NotSpecified, int page = 1, CancellationToken cancellationToken = default)
         {
             var search = new NewMoviesSearch
             {
@@ -197,10 +196,9 @@ namespace MovieCollection.OpenMovieDatabase
                 ["s"] = search.Query,
             };
 
-            // TODO: Consider throwing an exception on invalid years.
-            if (!string.IsNullOrEmpty(search.Year) && search.Year.Length == 4)
+            if (search.Year.HasValue)
             {
-                parameters.Add("y", search.Year);
+                parameters.Add("y", search.Year.Value.ToString(CultureInfo.InvariantCulture));
             }
 
             if (search.SearchType != SearchType.NotSpecified)

@@ -11,7 +11,7 @@ namespace MovieCollection.OpenMovieDatabase.Models
 
         public string Query { get; set; }
 
-        public string Year { get; set; }
+        public int? Year { get; set; }
 
         public SearchType SearchType { get; set; }
 
