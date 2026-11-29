@@ -88,7 +88,7 @@ namespace MovieCollection.OpenMovieDatabase
 
             if (string.IsNullOrEmpty(search.Query))
             {
-                throw new ArgumentException($"'{search.Query}' cannot be null or empty.", nameof(search));
+                throw new ArgumentException($"'{nameof(search.Query)}' cannot be null or empty.", nameof(search));
             }
 
             var parameters = new Dictionary<string, string>()
