@@ -57,8 +57,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="year">The release year of the movie.</param>
         /// <param name="type">The movie type.</param>
         /// <param name="plot">The plot type.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
-        public Task<HttpResponse<Movie>> SearchMovieAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, PlotType plot = PlotType.Default)
+        public Task<HttpResponse<Movie>> SearchMovieAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, PlotType plot = PlotType.Default, CancellationToken cancellationToken = default)
         {
             var search = new NewMovieSearch
             {
@@ -68,16 +69,17 @@ namespace MovieCollection.OpenMovieDatabase
                 PlotType = plot,
             };
 
-            return SearchMovieAsync(search);
+            return SearchMovieAsync(search, cancellationToken);
         }
 
         /// <summary>
         /// Searchs for a movie.
         /// </summary>
         /// <param name="search">An instance of the <see cref="NewMovieSearch"/> class.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
         /// <exception cref="ArgumentNullException">When <paramref name="search"/> is null.</exception>
-        public Task<HttpResponse<Movie>> SearchMovieAsync(NewMovieSearch search)
+        public Task<HttpResponse<Movie>> SearchMovieAsync(NewMovieSearch search, CancellationToken cancellationToken = default)
         {
             if (search is null)
             {
@@ -114,7 +116,7 @@ namespace MovieCollection.OpenMovieDatabase
                 parameters.Add("y", search.Year);
             }
 
-            return GetJsonAsync<Movie>(parameters);
+            return GetJsonAsync<Movie>(parameters, cancellationToken);
         }
 
         /// <summary>
@@ -122,9 +124,10 @@ namespace MovieCollection.OpenMovieDatabase
         /// </summary>
         /// <param name="imdbid">The imdb id to search for.</param>
         /// <param name="plot">The plot type.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
         /// <exception cref="ArgumentException">When <paramref name="imdbid"/> is null or empty.</exception>
-        public Task<HttpResponse<Movie>> SearchMovieByImdbIdAsync(string imdbid, PlotType plot = PlotType.Default)
+        public Task<HttpResponse<Movie>> SearchMovieByImdbIdAsync(string imdbid, PlotType plot = PlotType.Default, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrEmpty(imdbid))
             {
@@ -145,7 +148,7 @@ namespace MovieCollection.OpenMovieDatabase
                 parameters.Add("plot", "full");
             }
 
-            return GetJsonAsync<Movie>(parameters);
+            return GetJsonAsync<Movie>(parameters, cancellationToken);
         }
 
         /// <summary>
@@ -155,8 +158,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="year">The release year of the movie.</param>
         /// <param name="type">The movie type.</param>
         /// <param name="page">The results page number.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
-        public Task<HttpResponse<Search>> SearchMoviesAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, int page = 1)
+        public Task<HttpResponse<Search>> SearchMoviesAsync(string query, string year = "", SearchType type = SearchType.NotSpecified, int page = 1, CancellationToken cancellationToken = default)
         {
             var search = new NewMoviesSearch
             {
@@ -166,16 +170,17 @@ namespace MovieCollection.OpenMovieDatabase
                 Page = page,
             };
 
-            return SearchMoviesAsync(search);
+            return SearchMoviesAsync(search, cancellationToken);
         }
 
         /// <summary>
         /// Search for a list of movies.
         /// </summary>
         /// <param name="search">An instance of the <see cref="NewMoviesSearch"/> class.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
         /// <exception cref="ArgumentNullException">When <paramref name="search"/> is null.</exception>
-        public Task<HttpResponse<Search>> SearchMoviesAsync(NewMoviesSearch search)
+        public Task<HttpResponse<Search>> SearchMoviesAsync(NewMoviesSearch search, CancellationToken cancellationToken = default)
         {
             if (search is null)
             {
@@ -208,7 +213,7 @@ namespace MovieCollection.OpenMovieDatabase
                 parameters.Add("page", search.Page.Value.ToString(CultureInfo.InvariantCulture));
             }
 
-            return GetJsonAsync<Search>(parameters);
+            return GetJsonAsync<Search>(parameters, cancellationToken);
         }
 
         /// <summary>
@@ -216,8 +221,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// </summary>
         /// <param name="imdbid">ImdbId of the series.</param>
         /// <param name="season">Season number.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
-        public Task<HttpResponse<Season>> SearchSeasonAsync(string imdbid, int season)
+        public Task<HttpResponse<Season>> SearchSeasonAsync(string imdbid, int season, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrEmpty(imdbid))
             {
@@ -230,7 +236,7 @@ namespace MovieCollection.OpenMovieDatabase
                 ["season"] = season.ToString(CultureInfo.InvariantCulture),
             };
 
-            return GetJsonAsync<Season>(parameters);
+            return GetJsonAsync<Season>(parameters, cancellationToken);
         }
 
         /// <summary>
@@ -239,8 +245,9 @@ namespace MovieCollection.OpenMovieDatabase
         /// <param name="imdbid">The imdb id of the series.</param>
         /// <param name="season">The season number.</param>
         /// <param name="episode">The episode number.</param>
+        /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
         /// <returns>A <see cref="Task{HttpResponse}"/> representing the asynchronous operation.</returns>
-        public Task<HttpResponse<Movie>> SearchEpisodeAsync(string imdbid, int season, int episode)
+        public Task<HttpResponse<Movie>> SearchEpisodeAsync(string imdbid, int season, int episode, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrEmpty(imdbid))
             {
@@ -254,7 +261,7 @@ namespace MovieCollection.OpenMovieDatabase
                 ["episode"] = episode.ToString(CultureInfo.InvariantCulture),
             };
 
-            return GetJsonAsync<Movie>(parameters);
+            return GetJsonAsync<Movie>(parameters, cancellationToken);
         }
 
         private static string GetParametersString(Dictionary<string, string> parameters)
@@ -270,7 +277,7 @@ namespace MovieCollection.OpenMovieDatabase
             return builder.ToString();
         }
 
-        private async Task<HttpResponse<T>> GetJsonAsync<T>(Dictionary<string, string> parameters, CancellationToken cancellationToken = default)
+        private async Task<HttpResponse<T>> GetJsonAsync<T>(Dictionary<string, string> parameters, CancellationToken cancellationToken)
             where T : Response
         {
             string url = _options.ApiAddress;
