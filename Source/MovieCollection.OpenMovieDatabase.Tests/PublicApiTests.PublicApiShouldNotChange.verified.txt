@@ -41,9 +41,9 @@ namespace MovieCollection.OpenMovieDatabase.Models
     public class HttpResponse<T>
     {
         public HttpResponse() { }
-        public bool IsSuccessStatusCode { get; set; }
-        public T Response { get; set; }
-        public System.Net.HttpStatusCode StatusCode { get; set; }
+        public bool IsSuccessStatusCode { get; }
+        public T Response { get; }
+        public System.Net.HttpStatusCode StatusCode { get; }
     }
     public class Movie : MovieCollection.OpenMovieDatabase.Models.Response
     {
